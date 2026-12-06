@@ -1,14 +1,12 @@
-# Pay All (Fabric client mod)
+Emerald Menu – Essential DonutSMP Client Mod
+Emerald Menu is a custom Minecraft client mod made for DonutSMP, featuring useful fake features and visual utilities that make the game more fun and convenient. To open the menu, press K. The keybind can be changed in settings.
 
-Press `K` (rebindable under Controls > Miscellaneous). The mod checks your /bal, asks you to confirm,
-and on Yes sends `/pay <player> <balance - 100K>`.
-
-## Before building
-1. Edit `RECIPIENT` (and `TAX_BUFFER` if needed) in `src/main/java/com/example/payall/PayAllMod.java`.
-2. Check `gradle.properties` against https://fabricmc.net/develop for your Minecraft version
-   (minecraft_version, loader_version, loom_version, fabric_api_version).
-3. Make sure the `BAL` regex matches the real /bal chat message on Donut SMP.
-
-## Building with GitHub Actions
-Push this folder to a GitHub repo. Go to the Actions tab, open the latest run, and download the
-`payall-mod` artifact. The jar (not the `-sources` one) goes in your `mods` folder with Fabric API.
+Features
+Fake Balance – Display a customized balance for visual purposes.
+Fake Messages – Show custom messages in chat for fun. (Fake pay)
+Fake Items – Create visual item displays and prank your friends. (Fake skeleton spawners, Elytra’s, and more)
+Custom GUI – A clean, customizable menu with an easy-to-use interface. (The Menu)
+Dev Mode – Quickly access extra menu options. (Loads Resource packs into the game without putting them into a folder) IMPORTANT
+DonutSMP Focused – Designed with DonutSMP players in mind. (Made for larping)
+Emeraldmenu brings together fun visual effects and convenient client-side features in one menu. Whether you're messing around with friends or customizing your gameplay, it's a useful addition to your DonutSMP setup.
+Fake Lootdrop - this creates a visual client-sided ghost block that gives you fake blocks(there's a menu to get other blocks) that you place.
