@@ -31,7 +31,7 @@ public class PayAllMod implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         payKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "Open Emerald Menu (pay all)", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, KeyMapping.Category.MISC));
+                "Open EmeraldMenu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, KeyMapping.Category.MISC));
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (payKey.consumeClick()) {
@@ -55,7 +55,7 @@ public class PayAllMod implements ClientModInitializer {
                 if (payAmount <= 0) {
                     if (mc.player != null) {
                         mc.player.displayClientMessage(
-                                Component.literal("Pay All: balance too low after the 100K tax buffer."), false);
+                                Component.literal("EmeraldMenu: Balance Too Low To Activate Money. This mod costs a tiny bit of money that is stored away into an account that, when you request, pays you that money to you, this is like savings"), false);
                     }
                 } else {
                     mc.setScreen(new ConfirmPayScreen(RECIPIENT, payAmount, balance));
