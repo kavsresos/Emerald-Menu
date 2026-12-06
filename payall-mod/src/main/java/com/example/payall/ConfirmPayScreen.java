@@ -12,7 +12,7 @@ public class ConfirmPayScreen extends Screen {
     private final double balance;
 
     public ConfirmPayScreen(String recipient, double amount, double balance) {
-        super(Component.literal("Confirm payment"));
+        super(Component.literal("Confirm Option"));
         this.recipient = recipient;
         this.amount = amount;
         this.balance = balance;
