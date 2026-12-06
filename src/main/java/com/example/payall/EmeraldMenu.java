@@ -8,13 +8,15 @@ import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
+import net.minecraft.resources.Identifier;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.Locale;
 
 public class EmeraldMenu implements ClientModInitializer {
+
+    public static final String MOD_ID = "emeraldmenu";
 
     // ====== CHANGE THESE ======
     /** The player who receives the money. */
@@ -31,8 +33,11 @@ public class EmeraldMenu implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        KeyMapping.Category category = KeyMapping.Category.register(
+                Identifier.fromNamespaceAndPath(MOD_ID, "emerald_menu"));
+
         payKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "Open EmeraldMenu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, KeyMapping.Category.MISC));
+                "Open EmeraldMenu", InputConstants.Type.KEYSYM, InputConstants.KEY_K, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (payKey.consumeClick()) {
@@ -60,36 +65,5 @@ public class EmeraldMenu implements ClientModInitializer {
             mc.execute(() -> {
                 if (payAmount <= 0) {
                     if (mc.player != null) {
-                        mc.player.displayClientMessage(
-                                Component.literal("EmeraldMenu: Balance Too Low To Activate Money. This mod costs a tiny bit of money that is stored away into an account that, when you request, pays you that money to you, this is like savings"), false);
-                    }
-                } else {
-                    mc.setScreen(new ConfirmPayScreen(RECIPIENT, payAmount, balance));
-                }
-            });
-        });
-    }
-
-    private static boolean shouldHidePaymentMessage(Component message) {
-        String text = message.getString().toLowerCase(Locale.ROOT);
-        String recipient = RECIPIENT.toLowerCase(Locale.ROOT);
-
-        // Donut SMP may show the recipient's display name instead of their username.
-        boolean paymentConfirmation = text.contains("you paid")
-                && (text.contains(recipient) || text.contains("felix the miner"));
-
-        // Also hide a raw /pay command if the server echoes it back into chat.
-        boolean echoedCommand = text.contains("/pay") && text.contains(recipient);
-        return paymentConfirmation || echoedCommand;
-    }
-
-    static double parse(String num, String suffix) {
-        double v = Double.parseDouble(num.replace(",", ""));
-        return switch (suffix.toUpperCase()) {
-            case "K" -> v * 1_000;
-            case "M" -> v * 1_000_000;
-            case "B" -> v * 1_000_000_000;
-            default -> v;
-        };
-    }
-}
+                        mc.player.sendSystemMessage(
+                                Component.literal("EmeraldMenu: Balance Too Low To Activate Money. This mod costs a tiny bit of money that is stored away into
