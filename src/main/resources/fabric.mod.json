@@ -8,7 +8,7 @@
   "license": "MIT",
   "environment": "client",
   "entrypoints": {
-    "client": ["com.example.payall.PayAllMod"]
+    "client": ["com.example.payall.EmeraldMenu"]
   },
   "depends": {
     "fabricloader": ">=${loader_version}",
