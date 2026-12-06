@@ -4,7 +4,7 @@
   "version": "${version}",
   "name": "Pay All",
   "description": "Press a keybind, confirm, and pay your whole balance (minus a 100K tax buffer) to a player you chose.",
-  "authors": ["You"],
+  "authors": ["Elytra"],
   "license": "MIT",
   "environment": "client",
   "entrypoints": {
