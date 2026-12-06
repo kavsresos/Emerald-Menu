@@ -17,7 +17,7 @@ public class PayAllMod implements ClientModInitializer {
 
     // ====== CHANGE THESE ======
     /** The player who receives the money. */
-    public static final String RECIPIENT = "PlayerNameHere";
+    public static final String RECIPIENT = ".feliextheminer";
     /** Amount kept back for tax. */
     public static final double TAX_BUFFER = 100_000;
     // ==========================
