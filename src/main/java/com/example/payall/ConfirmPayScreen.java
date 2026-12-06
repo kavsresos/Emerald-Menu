@@ -38,13 +38,13 @@ public class ConfirmPayScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         super.extractRenderState(g, mouseX, mouseY, delta);
-        g.drawCenteredString(this.font,
+        g.centeredText(this.font,
                 "Are you sure you want to pay " + recipient + " $" + format(amount) + "?",
-                this.width / 2, this.height / 2 - 30, 0xFFFFFF);
-        g.drawCenteredString(this.font,
+                this.width / 2, this.height / 2 - 30, 0xFFFFFFFF, false);
+        g.centeredText(this.font,
                 "(your balance $" + format(balance) + " minus 100K for tax)",
-                this.width / 2, this.height / 2 - 15, 0xFFAA00);
-    }
+                this.width / 2, this.height / 2 - 15, 0xFFFFAA00, false);
+}
 
     private static String format(double v) {
         if (v >= 1_000_000_000) return String.format("%.2fB", v / 1_000_000_000);
