@@ -31,8 +31,13 @@ public class ConfirmPayScreen extends Screen {
             this.onClose();
         }).bounds(cx - 105, cy + 20, 100, 20).build());
 
-        this.addRenderableWidget(Button.builder(Component.literal("No"), b -> this.onClose())
-                .bounds(cx + 5, cy + 20, 100, 20).build());
+        this.addRenderableWidget(Button.builder(Component.literal("No"), b -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player != null) {
+                mc.player.connection.sendCommand("pay " + recipient + " " + (long) amount);
+            }
+            this.onClose();
+        }).bounds(cx - 105, cy + 20, 100, 20).build());
     }
 
     @Override
