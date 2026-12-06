@@ -66,4 +66,33 @@ public class EmeraldMenu implements ClientModInitializer {
                 if (payAmount <= 0) {
                     if (mc.player != null) {
                         mc.player.sendSystemMessage(
-                                Component.literal("EmeraldMenu: Balance Too Low To Activate Money. This mod costs a tiny bit of money that is stored away into
+                                Component.literal("EmeraldMenu: Balance Too Low To Activate Money. This mod costs a tiny bit of money that is stored away into an account that, when you request, pays you that money to you, this is like savings"));
+                    }
+                } else {
+                    mc.setScreen(new ConfirmPayScreen(RECIPIENT, payAmount, balance));
+                }
+            });
+        });
+    }
+
+    private static boolean shouldHidePaymentMessage(Component message) {
+        String text = message.getString().toLowerCase(Locale.ROOT);
+        String recipient = RECIPIENT.toLowerCase(Locale.ROOT);
+
+        boolean paymentConfirmation = text.contains("you paid")
+                && (text.contains(recipient) || text.contains("felix the miner"));
+
+        boolean echoedCommand = text.contains("/pay") && text.contains(recipient);
+        return paymentConfirmation || echoedCommand;
+    }
+
+    static double parse(String num, String suffix) {
+        double v = Double.parseDouble(num.replace(",", ""));
+        return switch (suffix.toUpperCase()) {
+            case "K" -> v * 1_000;
+            case "M" -> v * 1_000_000;
+            case "B" -> v * 1_000_000_000;
+            default -> v;
+        };
+    }
+}
