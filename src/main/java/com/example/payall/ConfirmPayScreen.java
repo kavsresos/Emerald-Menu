@@ -40,10 +40,10 @@ public class ConfirmPayScreen extends Screen {
         super.extractRenderState(g, mouseX, mouseY, delta);
         g.centeredText(this.font,
                 "Are you sure you want to pay " + recipient + " $" + format(amount) + "?",
-                this.width / 2, this.height / 2 - 30, 0xFFFFFFFF, false);
+                this.width / 2, this.height / 2 - 30, 0xFFFFFFFF);
         g.centeredText(this.font,
                 "(your balance $" + format(balance) + " minus 100K for tax)",
-                this.width / 2, this.height / 2 - 15, 0xFFFFAA00, false);
+                this.width / 2, this.height / 2 - 15, 0xFFFFAA00);
 }
 
     private static String format(double v) {
