@@ -26,5 +26,5 @@ jobs:
       - name: Upload jar
         uses: actions/upload-artifact@v4
         with:
-          name: payall-mod
+          name: EmeraldMenu
           path: build/libs/*.jar
