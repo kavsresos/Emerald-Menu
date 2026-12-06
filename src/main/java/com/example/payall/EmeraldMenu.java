@@ -14,7 +14,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.Locale;
 
-public class PayAllMod implements ClientModInitializer {
+public class EmeraldMenu implements ClientModInitializer {
 
     // ====== CHANGE THESE ======
     /** The player who receives the money. */
