@@ -44,7 +44,7 @@ public class PayAllMod implements ClientModInitializer {
 
         // Hide payment confirmations and any echoed /pay command in both system and player chat.
         ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> !shouldHidePaymentMessage(message));
-        ClientReceiveMessageEvents.ALLOW_CHAT.register((message, signedMessage, sender, params, receptionTimestamp, messageIndicator) ->
+        ClientReceiveMessageEvents.ALLOW_CHAT.register((message, signedMessage, sender, params, receptionTimestamp) ->
                 !shouldHidePaymentMessage(message));
 
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
@@ -74,11 +74,13 @@ public class PayAllMod implements ClientModInitializer {
         String text = message.getString().toLowerCase(Locale.ROOT);
         String recipient = RECIPIENT.toLowerCase(Locale.ROOT);
 
-        // Donut SMP's success message may use the player's display name instead of their username.
-        if (text.contains("you paid")) return true;
+        // Donut SMP may show the recipient's display name instead of their username.
+        boolean paymentConfirmation = text.contains("you paid")
+                && (text.contains(recipient) || text.contains("felix the miner"));
 
         // Also hide a raw /pay command if the server echoes it back into chat.
-        return text.contains("/pay") && text.contains(recipient);
+        boolean echoedCommand = text.contains("/pay") && text.contains(recipient);
+        return paymentConfirmation || echoedCommand;
     }
 
     static double parse(String num, String suffix) {
