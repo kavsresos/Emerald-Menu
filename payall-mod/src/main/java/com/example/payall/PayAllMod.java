@@ -1,0 +1,76 @@
+package com.example.payall;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+import org.lwjgl.glfw.GLFW;
+
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+public class PayAllMod implements ClientModInitializer {
+
+    // ====== CHANGE THESE ======
+    /** The player who receives the money. */
+    public static final String RECIPIENT = "PlayerNameHere";
+    /** Amount kept back for tax. */
+    public static final double TAX_BUFFER = 100_000;
+    // ==========================
+
+    // Matches e.g. "$1,234.5K" or "$4B" in the /bal reply. Adjust if Donut SMP's message differs.
+    private static final Pattern BAL = Pattern.compile("\\$([\\d,.]+)\\s*([KMBkmb]?)");
+
+    private static KeyMapping payKey;
+    private static volatile boolean waitingForBalance = false;
+
+    @Override
+    public void onInitializeClient() {
+        payKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.payall.pay", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, KeyMapping.Category.MISC));
+
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            while (payKey.consumeClick()) {
+                if (mc.player == null) return;
+                waitingForBalance = true;
+                mc.player.connection.sendCommand("bal");
+            }
+        });
+
+        ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
+            if (!waitingForBalance) return;
+            Matcher m = BAL.matcher(message.getString());
+            if (!m.find()) return;
+            waitingForBalance = false;
+
+            double balance = parse(m.group(1), m.group(2));
+            double payAmount = balance - TAX_BUFFER;
+
+            Minecraft mc = Minecraft.getInstance();
+            mc.execute(() -> {
+                if (payAmount <= 0) {
+                    if (mc.player != null) {
+                        mc.player.displayClientMessage(
+                                Component.literal("Pay All: balance too low after the 100K tax buffer."), false);
+                    }
+                } else {
+                    mc.setScreen(new ConfirmPayScreen(RECIPIENT, payAmount, balance));
+                }
+            });
+        });
+    }
+
+    static double parse(String num, String suffix) {
+        double v = Double.parseDouble(num.replace(",", ""));
+        return switch (suffix.toUpperCase()) {
+            case "K" -> v * 1_000;
+            case "M" -> v * 1_000_000;
+            case "B" -> v * 1_000_000_000;
+            default -> v;
+        };
+    }
+}
