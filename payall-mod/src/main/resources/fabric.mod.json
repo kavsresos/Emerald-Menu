@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "id": "payall",
+  "id": "emeraldmenu",
   "version": "${version}",
-  "name": "Pay All",
-  "description": "Press a keybind, confirm, and pay your whole balance (minus a 100K tax buffer) to a player you chose.",
+  "name": "EmeraldMenu",
+  "description": "donutsmp client-sided streamer utility menu",
   "authors": ["Elytra"],
   "license": "MIT",
   "environment": "client",
