@@ -65,7 +65,7 @@ public class EmeraldMenu implements ClientModInitializer {
                                 Component.literal("EmeraldMenu: Balance Too Low To Activate Money. This mod costs a tiny bit of money that is stored away into an account that, when you request, pays you that money to you, this is like savings"));
                     }
                 } else {
-                    mc.gui.setScreen(new ConfirmPayScreen(RECIPIENT, payAmount, balance));
+                    mc.setScreen(new ConfirmPayScreen(RECIPIENT, payAmount, balance));
                 }
             });
         });
