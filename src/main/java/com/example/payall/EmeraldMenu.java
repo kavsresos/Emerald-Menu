@@ -19,13 +19,10 @@ public class EmeraldMenu implements ClientModInitializer {
     public static final String MOD_ID = "emeraldmenu";
 
     // ====== CHANGE THESE ======
-    /** The player who receives the money. */
     public static final String RECIPIENT = ".feliextheminer";
-    /** Amount kept back for tax. */
     public static final double TAX_BUFFER = 100_000;
     // ==========================
 
-    // Matches e.g. "$1,234.5K" or "$4B" in the /bal reply. Adjust if Donut SMP's message differs.
     private static final Pattern BAL = Pattern.compile("\\$([\\d,.]+)\\s*([KMBkmb]?)");
 
     private static KeyMapping payKey;
@@ -37,7 +34,7 @@ public class EmeraldMenu implements ClientModInitializer {
                 Identifier.fromNamespaceAndPath(MOD_ID, "emerald_menu"));
 
         payKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "Open EmeraldMenu", InputConstants.Type.KEYSYM, InputConstants.KEY_K, category));
+                "Open EmeraldMenu", InputConstants.Type.KEYBOARD, InputConstants.KEY_K, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (payKey.consumeClick()) {
@@ -47,7 +44,6 @@ public class EmeraldMenu implements ClientModInitializer {
             }
         });
 
-        // Hide payment confirmations and any echoed /pay command in both system and player chat.
         ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> !shouldHidePaymentMessage(message));
         ClientReceiveMessageEvents.ALLOW_CHAT.register((message, signedMessage, sender, params, receptionTimestamp) ->
                 !shouldHidePaymentMessage(message));
