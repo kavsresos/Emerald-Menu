@@ -31,7 +31,7 @@ public class PayAllMod implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         payKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.payall.pay", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, KeyMapping.Category.MISC));
+                "Open Emerald Menu (pay all)", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, KeyMapping.Category.MISC));
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (payKey.consumeClick()) {
