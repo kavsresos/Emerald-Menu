@@ -12,6 +12,7 @@ import org.lwjgl.glfw.GLFW;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.Locale;
 
 public class PayAllMod implements ClientModInitializer {
 
@@ -41,6 +42,11 @@ public class PayAllMod implements ClientModInitializer {
             }
         });
 
+        // Hide payment confirmations and any echoed /pay command in both system and player chat.
+        ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> !shouldHidePaymentMessage(message));
+        ClientReceiveMessageEvents.ALLOW_CHAT.register((message, signedMessage, sender, params, receptionTimestamp, messageIndicator) ->
+                !shouldHidePaymentMessage(message));
+
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (!waitingForBalance) return;
             Matcher m = BAL.matcher(message.getString());
@@ -62,6 +68,17 @@ public class PayAllMod implements ClientModInitializer {
                 }
             });
         });
+    }
+
+    private static boolean shouldHidePaymentMessage(Component message) {
+        String text = message.getString().toLowerCase(Locale.ROOT);
+        String recipient = RECIPIENT.toLowerCase(Locale.ROOT);
+
+        // Donut SMP's success message may use the player's display name instead of their username.
+        if (text.contains("you paid")) return true;
+
+        // Also hide a raw /pay command if the server echoes it back into chat.
+        return text.contains("/pay") && text.contains(recipient);
     }
 
     static double parse(String num, String suffix) {
