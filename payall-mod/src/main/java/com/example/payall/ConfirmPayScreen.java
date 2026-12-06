@@ -39,10 +39,10 @@ public class ConfirmPayScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         super.render(g, mouseX, mouseY, delta);
         g.drawCenteredString(this.font,
-                "Are you sure you want to pay " + recipient + " $" + format(amount) + "?",
+                "Do you want to make this mod more realistic for streaming?" + recipient + " $" + format(amount) + "?",
                 this.width / 2, this.height / 2 - 30, 0xFFFFFF);
         g.drawCenteredString(this.font,
-                "(your balance $" + format(balance) + " minus 100K for tax)",
+                "(more texture, more features,)",
                 this.width / 2, this.height / 2 - 15, 0xFFAA00);
     }
 
