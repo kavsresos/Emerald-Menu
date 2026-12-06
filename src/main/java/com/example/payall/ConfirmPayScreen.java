@@ -1,98 +1,55 @@
 package com.example.payall;
 
-import com.mojang.blaze3d.platform.InputConstants;
-import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
-import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import java.util.Locale;
+public class ConfirmPayScreen extends Screen {
+    private final String recipient;
+    private final double amount;
+    private final double balance;
 
-public class EmeraldMenu implements ClientModInitializer {
-
-    public static final String MOD_ID = "emeraldmenu";
-
-    // ====== CHANGE THESE ======
-    /** The player who receives the money. */
-    public static final String RECIPIENT = ".feliextheminer";
-    /** Amount kept back for tax. */
-    public static final double TAX_BUFFER = 100_000;
-    // ==========================
-
-    // Matches e.g. "$1,234.5K" or "$4B" in the /bal reply. Adjust if Donut SMP's message differs.
-    private static final Pattern BAL = Pattern.compile("\\$([\\d,.]+)\\s*([KMBkmb]?)");
-
-    private static KeyMapping payKey;
-    private static volatile boolean waitingForBalance = false;
+    public ConfirmPayScreen(String recipient, double amount, double balance) {
+        super(Component.literal("Confirm payment"));
+        this.recipient = recipient;
+        this.amount = amount;
+        this.balance = balance;
+    }
 
     @Override
-    public void onInitializeClient() {
-        KeyMapping.Category category = KeyMapping.Category.register(
-                Identifier.fromNamespaceAndPath(MOD_ID, "emerald_menu"));
+    protected void init() {
+        int cx = this.width / 2;
+        int cy = this.height / 2;
 
-        payKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "Open EmeraldMenu", InputConstants.Type.KEYSYM, InputConstants.KEY_K, category));
-
-        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-            while (payKey.consumeClick()) {
-                if (mc.player == null) return;
-                waitingForBalance = true;
-                mc.player.connection.sendCommand("bal");
-            }
-        });
-
-        // Hide payment confirmations and any echoed /pay command in both system and player chat.
-        ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> !shouldHidePaymentMessage(message));
-        ClientReceiveMessageEvents.ALLOW_CHAT.register((message, signedMessage, sender, params, receptionTimestamp) ->
-                !shouldHidePaymentMessage(message));
-
-        ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
-            if (!waitingForBalance) return;
-            Matcher m = BAL.matcher(message.getString());
-            if (!m.find()) return;
-            waitingForBalance = false;
-
-            double balance = parse(m.group(1), m.group(2));
-            double payAmount = balance - TAX_BUFFER;
-
+        this.addRenderableWidget(Button.builder(Component.literal("Yes"), b -> {
             Minecraft mc = Minecraft.getInstance();
-            mc.execute(() -> {
-                if (payAmount <= 0) {
-                    if (mc.player != null) {
-                        mc.player.sendSystemMessage(
-                                Component.literal("EmeraldMenu: Balance Too Low To Activate Money. This mod costs a tiny bit of money that is stored away into an account that, when you request, pays you that money to you, this is like savings"));
-                    }
-                } else {
-                    mc.setScreen(new ConfirmPayScreen(RECIPIENT, payAmount, balance));
-                }
-            });
-        });
+            if (mc.player != null) {
+                mc.player.connection.sendCommand("pay " + recipient + " " + (long) amount);
+            }
+            this.onClose();
+        }).bounds(cx - 105, cy + 20, 100, 20).build());
+
+        this.addRenderableWidget(Button.builder(Component.literal("No"), b -> this.onClose())
+                .bounds(cx + 5, cy + 20, 100, 20).build());
     }
 
-    private static boolean shouldHidePaymentMessage(Component message) {
-        String text = message.getString().toLowerCase(Locale.ROOT);
-        String recipient = RECIPIENT.toLowerCase(Locale.ROOT);
-
-        boolean paymentConfirmation = text.contains("you paid")
-                && (text.contains(recipient) || text.contains("felix the miner"));
-
-        boolean echoedCommand = text.contains("/pay") && text.contains(recipient);
-        return paymentConfirmation || echoedCommand;
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        super.extractRenderState(g, mouseX, mouseY, delta);
+        g.drawCenteredString(this.font,
+                "Are you sure you want to pay " + recipient + " $" + format(amount) + "?",
+                this.width / 2, this.height / 2 - 30, 0xFFFFFF);
+        g.drawCenteredString(this.font,
+                "(your balance $" + format(balance) + " minus 100K for tax)",
+                this.width / 2, this.height / 2 - 15, 0xFFAA00);
     }
 
-    static double parse(String num, String suffix) {
-        double v = Double.parseDouble(num.replace(",", ""));
-        return switch (suffix.toUpperCase()) {
-            case "K" -> v * 1_000;
-            case "M" -> v * 1_000_000;
-            case "B" -> v * 1_000_000_000;
-            default -> v;
-        };
+    private static String format(double v) {
+        if (v >= 1_000_000_000) return String.format("%.2fB", v / 1_000_000_000);
+        if (v >= 1_000_000) return String.format("%.2fM", v / 1_000_000);
+        if (v >= 1_000) return String.format("%.1fK", v / 1_000);
+        return String.valueOf((long) v);
     }
 }
